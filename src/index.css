@@ -38,4 +38,105 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keep section headings clear of the sticky navbar after an anchor jump. */
+  scroll-padding-top: 4.5rem;
+}
+
+/* Project write-ups rendered from Markdown (see components/Markdown.tsx). */
+.markdown {
+  color: var(--muted);
+  line-height: 1.75;
+
+  & > * + * {
+    margin-top: 1.1em;
+  }
+  & h1,
+  & h2,
+  & h3,
+  & h4 {
+    color: var(--foreground);
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.3;
+    margin-top: 1.8em;
+  }
+  & h1 {
+    font-size: 1.875rem;
+  }
+  & h2 {
+    font-size: 1.5rem;
+  }
+  & h3 {
+    font-size: 1.25rem;
+  }
+  & > :first-child {
+    margin-top: 0;
+  }
+  & strong {
+    color: var(--foreground);
+    font-weight: 700;
+  }
+  & a {
+    color: var(--accent);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  & a:hover {
+    color: var(--accent-hover);
+  }
+  & ul,
+  & ol {
+    padding-left: 1.5em;
+  }
+  & ul {
+    list-style: disc;
+  }
+  & ol {
+    list-style: decimal;
+  }
+  & li + li {
+    margin-top: 0.35em;
+  }
+  & blockquote {
+    border-left: 3px solid var(--accent);
+    padding-left: 1em;
+    font-style: italic;
+  }
+  & code {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.3em;
+    padding: 0.1em 0.35em;
+    font-size: 0.9em;
+  }
+  & pre {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1em;
+    overflow-x: auto;
+  }
+  & pre code {
+    border: 0;
+    padding: 0;
+    background: none;
+  }
+  & img {
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+  }
+  & hr {
+    border-color: var(--border);
+  }
+  & table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+  & th,
+  & td {
+    border: 1px solid var(--border);
+    padding: 0.4em 0.8em;
+  }
 }

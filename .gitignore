@@ -39,3 +39,5 @@ coverage
 
 # Windows
 Thumbs.db
+# API database and uploaded images (live data, never commit)
+server/data

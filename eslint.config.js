@@ -7,7 +7,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import eslintConfigPrettier from 'eslint-config-prettier'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'server/data']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -19,6 +19,22 @@ export default defineConfig([
     languageOptions: {
       globals: globals.browser,
     },
+    rules: {
+      // A leading underscore marks a deliberately unused value (e.g. Express's 4-arg error handler).
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          ignoreRestSiblings: true,
+        },
+      ],
+    },
+  },
+  {
+    // The API runs in Node, not the browser.
+    files: ['server/**/*.ts'],
+    languageOptions: { globals: globals.node },
   },
   eslintConfigPrettier,
 ])

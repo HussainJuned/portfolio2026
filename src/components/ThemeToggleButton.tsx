@@ -1,5 +1,5 @@
 import { FiMoon, FiSun } from 'react-icons/fi'
-import { useTheme } from '../hooks/useTheme'
+import { useTheme } from '../theme/themeContext'
 
 /** Icon button that switches the site between light and dark mode. */
 export function ThemeToggleButton() {
@@ -12,9 +12,13 @@ export function ThemeToggleButton() {
       onClick={toggleTheme}
       aria-label={label}
       title={label}
-      className="inline-flex size-11 justify-center items-center cursor-pointer rounded-lg border border-border bg-surface text-foreground transition-colors hover:bg-background"
+      className="border-border bg-surface text-foreground hover:bg-background inline-flex size-11 cursor-pointer items-center justify-center rounded-lg border transition-colors"
     >
-      {isDark ? <FiSun size={18} aria-hidden="true" /> : <FiMoon size={18} aria-hidden="true" />}
+      {isDark ? (
+        <FiSun size={18} aria-hidden="true" />
+      ) : (
+        <FiMoon size={18} aria-hidden="true" />
+      )}
     </button>
   )
 }
