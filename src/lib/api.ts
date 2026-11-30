@@ -24,6 +24,9 @@ async function request<T>(
   const res = await fetch(`/api${path}`, {
     method,
     credentials: 'same-origin',
+    // Always ask the server: a saved answer can be stale (or, from before the API existed at
+    // this address, not JSON at all).
+    cache: 'no-store',
     headers:
       body !== undefined && !isForm
         ? { 'Content-Type': 'application/json' }
