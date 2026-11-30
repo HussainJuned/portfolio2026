@@ -12,8 +12,10 @@ import { UploadError } from './uploads.ts'
 
 const app = express()
 
-// Caddy sits in front on the same machine; trust it for the client IP (login rate limit).
-app.set('trust proxy', 'loopback')
+// Caddy sits in front and passes the visitor's IP on (login rate limit). Trust it only from
+// where Caddy connects: the same machine by default, or the Docker network when the API runs
+// in a container (TRUST_PROXY=uniquelocal, i.e. private addresses).
+app.set('trust proxy', process.env.TRUST_PROXY ?? 'loopback')
 app.disable('x-powered-by')
 
 app.use(express.json({ limit: '200kb' }))

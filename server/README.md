@@ -46,6 +46,7 @@ All optional, via environment variables:
 | `UPLOAD_DIR`     | `server/data/uploads`      | Keep it outside `~/sites/portfolio`. The deploy's `rsync --delete` would wipe it. |
 | `NODE_ENV`       |                            | Set to `production` on the server (HTTPS-only cookie). |
 | `SECURE_COOKIES` | on in production           | `false` only if you test production mode over plain HTTP. |
+| `TRUST_PROXY`    | `loopback`                 | Where Caddy connects from. `uniquelocal` when the API runs in Docker (Caddy on the Docker network). |
 
 ## Deploying on the Oracle server
 
