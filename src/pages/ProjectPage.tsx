@@ -1,7 +1,8 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { FaGithub } from 'react-icons/fa'
 import { FiArrowLeft, FiExternalLink } from 'react-icons/fi'
 import { Link, useParams } from 'react-router'
+import { Lightbox } from '../components/Lightbox'
 import { Markdown } from '../components/Markdown'
 import { StatusBadge } from '../components/StatusBadge'
 import { Tag } from '../components/Tag'
@@ -17,6 +18,8 @@ export function ProjectPage() {
   const { slug } = useParams()
   const { content, loading } = useContent()
   const project = content.projects.find((p) => p.slug === slug)
+  // Which image the full-screen viewer shows; null = closed.
+  const [viewing, setViewing] = useState<number | null>(null)
   useDocumentTitle(
     project
       ? `${project.title} – ${content.profile.name}`
@@ -33,6 +36,11 @@ export function ProjectPage() {
   }
 
   const dates = [project.startDate, project.endDate].filter(Boolean).join(' – ')
+
+  // The cover first, then the gallery: one set to step through in the viewer.
+  const images = [
+    ...new Set([project.coverImage, ...project.gallery].filter(Boolean)),
+  ]
 
   return (
     <article className="py-12 md:py-16">
@@ -94,11 +102,18 @@ export function ProjectPage() {
       </header>
 
       {project.coverImage && (
-        <img
-          src={project.coverImage}
-          alt={`${project.title} screenshot`}
-          className="border-border mb-12 w-full rounded-2xl border object-cover"
-        />
+        <button
+          type="button"
+          onClick={() => setViewing(0)}
+          className="mb-12 block w-full cursor-zoom-in"
+          aria-label="Open the screenshots"
+        >
+          <img
+            src={project.coverImage}
+            alt={`${project.title} screenshot`}
+            className="border-border w-full rounded-2xl border object-cover"
+          />
+        </button>
       )}
 
       {project.body && (
@@ -113,23 +128,33 @@ export function ProjectPage() {
           <ul className="grid gap-4 sm:grid-cols-2">
             {project.gallery.map((src, i) => (
               <li key={src}>
-                <a
-                  href={src}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block"
+                <button
+                  type="button"
+                  onClick={() => setViewing(images.indexOf(src))}
+                  className="block w-full cursor-zoom-in"
+                  aria-label={`Open screenshot ${i + 1}`}
                 >
                   <img
                     src={src}
                     alt={`${project.title} screenshot ${i + 1}`}
                     loading="lazy"
-                    className="border-border hover:border-accent aspect-video w-full rounded-xl border object-cover transition-colors"
+                    // Phone screenshots are tall: show their top, not a slice of the middle.
+                    className="border-border hover:border-accent aspect-video w-full rounded-xl border object-cover object-top transition-colors"
                   />
-                </a>
+                </button>
               </li>
             ))}
           </ul>
         </section>
+      )}
+
+      {viewing !== null && (
+        <Lightbox
+          images={images}
+          start={viewing}
+          title={project.title}
+          onClose={() => setViewing(null)}
+        />
       )}
     </article>
   )
