@@ -8,7 +8,7 @@ export const defaultContent: SiteContent = {
   profile: {
     name: 'Amdad Hussain Juned',
     brand: 'Juned',
-    role: 'Junior Software Engineer',
+    role: 'Full Stack Developer',
     location: 'Lisbon area',
     intro:
       'I build full-stack web apps: React and TypeScript interfaces backed by REST APIs and SQL databases. I hold an M.Sc. in Computer and Systems Science from Stockholm University. Based near Lisbon and open to full-time developer roles.',
