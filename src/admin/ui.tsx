@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useId,
   useRef,
   useState,
@@ -17,6 +18,7 @@ import {
   FiUpload,
   FiX,
 } from 'react-icons/fi'
+import { MdDragIndicator } from 'react-icons/md'
 import { api, errorMessage } from '../lib/api'
 import { move, type SaveState } from './useSave'
 
@@ -297,7 +299,19 @@ export function SaveBar({
   )
 }
 
-/** Chip-style list input: type and press Enter or comma to add, × to remove. */
+/** The list with the item at `from` moved to `to`. */
+const moveTo = <T,>(list: T[], from: number, to: number) => {
+  const next = [...list]
+  const [item] = next.splice(from, 1)
+  next.splice(to, 0, item)
+  return next
+}
+
+/**
+ * Chip-style list input: type and press Enter or comma to add, × to remove. The order is the
+ * order shown on the site: drag a chip by its handle (mouse or finger), or focus a chip and press
+ * ← / →.
+ */
 export function TagsField({
   label,
   hint,
@@ -312,6 +326,60 @@ export function TagsField({
   placeholder?: string
 }) {
   const [pending, setPending] = useState('')
+  // The chip being dragged (by its current index), and the latest list for the window listeners.
+  const listId = useId()
+  const [dragging, setDragging] = useState<number | null>(null)
+  const latest = useRef({ value, onChange, dragging })
+  useEffect(() => {
+    latest.current = { value, onChange, dragging }
+  })
+
+  // While dragging: the chip under the pointer is where the dragged one goes; the list reorders
+  // as the pointer moves over the others. Listening on window keeps it going outside the chip.
+  useEffect(() => {
+    if (dragging === null) return
+    const onMove = (e: PointerEvent) => {
+      const { value, onChange, dragging: from } = latest.current
+      if (from === null) return
+      const over = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest<HTMLElement>('[data-tag-index]')
+      const to = over ? Number(over.dataset.tagIndex) : NaN
+      if (
+        Number.isInteger(to) &&
+        to !== from &&
+        over?.dataset.tagList === listId
+      ) {
+        onChange(moveTo(value, from, to))
+        setDragging(to)
+      }
+    }
+    const onUp = () => setDragging(null)
+    window.addEventListener('pointermove', onMove)
+    window.addEventListener('pointerup', onUp)
+    window.addEventListener('pointercancel', onUp)
+    return () => {
+      window.removeEventListener('pointermove', onMove)
+      window.removeEventListener('pointerup', onUp)
+      window.removeEventListener('pointercancel', onUp)
+    }
+  }, [dragging, listId])
+
+  /** ← / → on a focused chip moves it, and keeps the focus on it. */
+  const onChipKey = (e: KeyboardEvent<HTMLSpanElement>, i: number) => {
+    const to =
+      e.key === 'ArrowLeft' ? i - 1 : e.key === 'ArrowRight' ? i + 1 : null
+    if (to === null || to < 0 || to >= value.length) return
+    e.preventDefault()
+    onChange(moveTo(value, i, to))
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>(
+          `[data-tag-list="${listId}"][data-tag-index="${to}"]`,
+        )
+        ?.focus(),
+    )
+  }
 
   const add = () => {
     const tag = pending.trim().replace(/,$/, '')
@@ -330,16 +398,41 @@ export function TagsField({
   }
 
   return (
-    <Field label={label} hint={hint ?? 'Press Enter or comma to add.'}>
+    <Field
+      label={label}
+      hint={
+        hint ??
+        'Press Enter or comma to add. Drag ⋮⋮ (or click one and press ← →) to change the order.'
+      }
+    >
       {(id) => (
         <div
           className={`${inputClass} focus-within:border-accent flex flex-wrap items-center gap-2`}
         >
-          {value.map((tag) => (
+          {value.map((tag, i) => (
             <span
               key={tag}
-              className="border-border bg-surface inline-flex items-center gap-1 rounded-md border py-0.5 pr-1 pl-2.5 text-sm"
+              data-tag-index={i}
+              data-tag-list={listId}
+              tabIndex={0}
+              onKeyDown={(e) => onChipKey(e, i)}
+              aria-label={`${tag}, ${i + 1} of ${value.length}. Arrow keys move it.`}
+              className={`border-border bg-surface focus-visible:outline-accent inline-flex items-center gap-1 rounded-md border py-0.5 pr-1 pl-0.5 text-sm transition-shadow select-none focus-visible:outline-2 ${
+                dragging === i ? 'border-accent shadow-md' : ''
+              }`}
             >
+              <span
+                // The handle only: touching the rest of the chip still scrolls the page.
+                onPointerDown={(e) => {
+                  e.preventDefault()
+                  setDragging(i)
+                }}
+                aria-hidden="true"
+                title="Drag to reorder"
+                className="text-muted hover:text-accent cursor-grab touch-none rounded p-0.5 active:cursor-grabbing"
+              >
+                <MdDragIndicator size={16} />
+              </span>
               {tag}
               <button
                 type="button"
