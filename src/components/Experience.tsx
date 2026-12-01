@@ -1,4 +1,5 @@
 import { useContent } from '../content/contentContext'
+import { SectionHeading } from './SectionHeading'
 import { Tag } from './Tag'
 
 /** Work history as a vertical timeline, in the order set in the admin. */
@@ -8,7 +9,7 @@ export function Experience() {
 
   return (
     <section id="experience" className="border-border border-t py-18">
-      <h2 className="font-display mb-8 text-3xl font-semibold">Experience</h2>
+      <SectionHeading eyebrow="Where I've worked" title="Experience" />
       <ol className="border-border flex flex-col gap-10 border-l-2 pl-6 md:pl-8">
         {experience.map((job) => {
           const dates = [job.startDate, job.endDate || 'Present']

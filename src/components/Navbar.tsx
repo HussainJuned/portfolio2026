@@ -5,11 +5,11 @@ import { useContent } from '../content/contentContext'
 import { ThemeToggleButton } from './ThemeToggleButton'
 
 /** Section links; each hash must match a section `id` on the home page. */
-const navLinks = [
-  { label: 'About', hash: '#about' },
-  { label: 'Experience', hash: '#experience' },
-  { label: 'Skills', hash: '#skills' },
+const allLinks = [
   { label: 'Projects', hash: '#projects' },
+  { label: 'About', hash: '#about' },
+  { label: 'Skills', hash: '#skills' },
+  { label: 'Experience', hash: '#experience' },
   { label: 'Contact', hash: '#contact' },
 ]
 
@@ -18,7 +18,15 @@ const navLinks = [
  * fold into a menu button; the menu closes on a link tap, Escape, or a page change.
  */
 export function Navbar() {
-  const { brand } = useContent().content.profile
+  const { profile, experience, skills, projects } = useContent().content
+  const { brand } = profile
+  // Only sections that are on the page (each hides itself when it has nothing to show).
+  const navLinks = allLinks.filter(
+    (l) =>
+      !(l.hash === '#experience' && experience.length === 0) &&
+      !(l.hash === '#skills' && skills.length === 0) &&
+      !(l.hash === '#projects' && projects.length === 0),
+  )
   const location = useLocation()
   const here = location.pathname + location.hash
   // The menu remembers the address it was opened at, so navigating (a tapped link, the browser's
@@ -81,7 +89,11 @@ export function Navbar() {
             aria-label={open ? 'Close menu' : 'Open menu'}
             className="hover:text-accent inline-flex size-11 items-center justify-center rounded-lg transition-colors"
           >
-            {open ? <FiX size={22} aria-hidden="true" /> : <FiMenu size={22} aria-hidden="true" />}
+            {open ? (
+              <FiX size={22} aria-hidden="true" />
+            ) : (
+              <FiMenu size={22} aria-hidden="true" />
+            )}
           </button>
         </div>
       </nav>

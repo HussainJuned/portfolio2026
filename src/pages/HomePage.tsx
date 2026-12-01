@@ -22,11 +22,12 @@ export function HomePage() {
 
   return (
     <>
+      {/* The work first: it's what visitors come for, and it backs up the intro. */}
       <Hero />
-      <About />
-      <Experience />
-      <Skills />
       <Projects />
+      <About />
+      <Skills />
+      <Experience />
       <Contact />
     </>
   )

@@ -2,54 +2,66 @@ import { FiMail, FiPhone } from 'react-icons/fi'
 import { useContent } from '../content/contentContext'
 import { socialIcons } from './socials'
 
-const buttonClass =
+const secondary =
   'border-border bg-surface hover:border-accent hover:text-accent inline-flex min-h-12 items-center gap-2 rounded-lg border-2 px-4 py-2 font-semibold transition-colors'
 
-/** Closing call to action with email, phone and social links. */
+/** Closing call to action: a tinted panel with email first, then phone and social profiles. */
 export function Contact() {
   const { email, phone, message, socials } = useContent().content.contact
 
   return (
     <section id="contact" className="border-border border-t py-18">
-      <h2 className="font-display mb-4 text-3xl font-semibold">Contact</h2>
-      {message && <p className="text-muted mb-8 max-w-2xl">{message}</p>}
-      <ul className="flex flex-wrap gap-3 md:gap-5">
-        {email && (
-          <li>
-            <a href={`mailto:${email}`} className={buttonClass}>
-              <FiMail size={18} aria-hidden="true" />
-              {email}
-            </a>
-          </li>
+      <div className="border-accent/25 bg-accent/5 rounded-3xl border px-6 py-10 md:px-12 md:py-14">
+        <p className="text-accent text-sm font-semibold tracking-widest uppercase">
+          Get in touch
+        </p>
+        <h2 className="font-display mt-2 text-3xl font-semibold text-balance md:text-4xl">
+          Let&apos;s build something together
+        </h2>
+        {message && (
+          <p className="text-muted mt-4 max-w-2xl text-lg">{message}</p>
         )}
-        {phone && (
-          <li>
-            <a
-              href={`tel:${phone.replace(/[^\d+]/g, '')}`}
-              className={buttonClass}
-            >
-              <FiPhone size={18} aria-hidden="true" />
-              {phone}
-            </a>
-          </li>
-        )}
-        {socials.map((social) => {
-          const Icon = socialIcons[social.platform]
-          return (
-            <li key={social.url}>
+        <ul className="mt-8 flex flex-wrap gap-3">
+          {email && (
+            <li className="max-w-full">
               <a
-                href={social.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={buttonClass}
+                href={`mailto:${email}`}
+                className="bg-accent hover:bg-accent-hover text-background inline-flex min-h-12 max-w-full items-center gap-2 rounded-lg px-5 py-2 font-bold break-all transition-colors"
               >
-                <Icon size={18} aria-hidden="true" />
-                {social.label}
+                <FiMail size={18} aria-hidden="true" className="shrink-0" />
+                {email}
               </a>
             </li>
-          )
-        })}
-      </ul>
+          )}
+          {phone && (
+            <li>
+              <a
+                href={`tel:${phone.replace(/[^\d+]/g, '')}`}
+                className={secondary}
+              >
+                <FiPhone size={18} aria-hidden="true" />
+                {phone}
+              </a>
+            </li>
+          )}
+          {socials.map((social) => {
+            const Icon = socialIcons[social.platform]
+            return (
+              <li key={social.url}>
+                <a
+                  href={social.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={secondary}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                  {social.label}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
     </section>
   )
 }

@@ -1,4 +1,5 @@
 import { useContent } from '../content/contentContext'
+import { SectionHeading } from './SectionHeading'
 import { Tag } from './Tag'
 
 /** Tech stack grouped by area, rendered as tag lists. */
@@ -8,7 +9,7 @@ export function Skills() {
 
   return (
     <section id="skills" className="border-border border-t py-18">
-      <h2 className="font-display mb-8 text-3xl font-semibold">Skills</h2>
+      <SectionHeading eyebrow="What I work with" title="Skills" />
       <div className="grid gap-5 sm:grid-cols-2">
         {skills.map((group) => (
           <div
